@@ -10,7 +10,6 @@ font = "sans serif"
 gatherUsageStats = false
 
 [server]
-headless = false
 runOnSave = false
 
 [client]

@@ -48,6 +48,8 @@ python -m streamlit run app.py
 
 浏览器会打开 `http://localhost:8501`。首次启动会自动创建 `data/rubber_research.db`，建表并写入全部模拟数据，无需手工初始化。
 
+部署到 Streamlit Community Cloud 时无需改配置：程序会检测源码目录是否可写，若平台将源码挂载为只读，SQLite 自动回退到容器可写的系统临时目录；本地运行仍优先使用 `data/rubber_research.db`。
+
 ### 可选大模型配置
 
 不配置任何变量时，系统使用本地规则提取、规则摘要、BM25 检索与抽取式回答。需要启用可选模型增强时，在启动前设置环境变量（字段示例见 [.env.example](.env.example)）：

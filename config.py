@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import tempfile
 from datetime import date
 from pathlib import Path
 
@@ -11,11 +12,31 @@ APP_NAME = "大宗商品 AI 投研助手"
 ASSET_NAME = "天然橡胶（RU）"
 PROJECT_ROOT = Path(__file__).resolve().parent
 DATA_DIR = PROJECT_ROOT / "data"
-DATA_DIR.mkdir(exist_ok=True)
 
 # 使用固定基准日，保证面试演示、测试和截图中的数字完全可复现。
 MOCK_TODAY = date(2026, 12, 18)
-DB_PATH = Path(os.getenv("RUBBER_DB_PATH", str(DATA_DIR / "rubber_research.db")))
+
+
+def _resolve_db_path() -> Path:
+    """优先本地 data/；若部署平台源码目录只读，则回退到系统临时目录。"""
+    override = os.getenv("RUBBER_DB_PATH")
+    if override:
+        return Path(override)
+
+    local_path = DATA_DIR / "rubber_research.db"
+    try:
+        DATA_DIR.mkdir(parents=True, exist_ok=True)
+        # Streamlit Community Cloud 的源码目录通常是只读的，通过探针主动检测。
+        probe = DATA_DIR / ".write_probe"
+        probe.write_text("ok", encoding="utf-8")
+        probe.unlink()
+        return local_path
+    except OSError:
+        # 云端容器 /tmp 可写；数据为演示用途，重启后重新灌入即可。
+        return Path(tempfile.gettempdir()) / "rubber_ai_research.db"
+
+
+DB_PATH = _resolve_db_path()
 
 NEWS_CATEGORIES = [
     "产区天气",
